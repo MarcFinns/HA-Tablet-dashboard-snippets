@@ -1,0 +1,513 @@
+###############################################################################
+# Tablet View Management
+# - Doorbell popup on tablet, auto-close after timer
+# - Auto-reload tablet dashboard after HA restart
+# See README.md for full setup instructions and placeholder reference.
+###############################################################################
+x-tablet-config:
+  browser_id: &tablet_browser_id YOUR_BROWSER_MOD_ID      # ← your browser_mod browser ID
+  dashboard_path: &tablet_dash_path /tablet-dashboard/tablet
+  timer_duration: &tablet_timer "00:01:00"
+
+timer:
+  tablet_camera_view:
+    name: "Tablet Camera View Timer"
+    duration: "00:01:30"
+    restore: false
+
+script:
+  tablet_switch_door_cam:
+    alias: "Tablet: Doorbell Popup"
+    mode: restart
+    sequence:
+      - service: browser_mod.popup
+        data:
+          browser_id: *tablet_browser_id
+          title: "Front Door"
+          size: fullscreen
+          dismissable: true
+          content:
+            type: vertical-stack
+            cards:
+              - type: grid
+                columns: 2
+                square: false
+                cards:
+                  - type: custom:webrtc-camera
+                    url: YOUR_CAMERA_STREAM_1          # ← go2rtc stream name (e.g. front_door_hi)
+                    server: http://YOUR_GO2RTC_SERVER_IP:1984  # ← your go2rtc server IP:port
+                    muted: true
+                    ui: false
+                    style: "video {height: 350px; width: 100%; object-fit: cover; border-radius: 20px;}"
+                  - type: custom:webrtc-camera
+                    url: YOUR_CAMERA_STREAM_2          # ← go2rtc stream name (e.g. front_door_lo)
+                    server: http://YOUR_GO2RTC_SERVER_IP:1984
+                    muted: true
+                    ui: false
+                    style: "video {height: 350px; width: 100%; object-fit: cover; border-radius: 20px;}"
+              - type: grid
+                columns: 2
+                square: false
+                card_mod:
+                  style: |
+                    ha-card { margin-top: 16px; background: none; box-shadow: none; }
+                cards:
+                  - type: custom:stack-in-card
+                    cards:
+                      - type: custom:button-card
+                        name: Gate
+                        icon: mdi:gate
+                        show_label: true
+                        label: |
+                          [[[
+                            return states['binary_sensor.outdoors_main_gate'].state === 'on' ? 'Open' : 'Closed';
+                          ]]]
+                        styles:
+                          card:
+                            - box-shadow: none
+                            - border: none
+                            - background: none
+                            - padding: 12px 16px
+                          name:
+                            - font-size: 16px
+                            - font-weight: 600
+                            - align-self: center
+                          label:
+                            - font-size: 13px
+                          icon:
+                            - width: 36px
+                            - color: |
+                                [[[
+                                  return states['binary_sensor.outdoors_main_gate'].state === 'on' ? 'orange' : 'green';
+                                ]]]
+                        grid:
+                          grid-template-areas: '"i n" "i l"'
+                          grid-template-columns: min-content 1fr
+                          grid-template-rows: min-content min-content
+                      - type: custom:layout-card
+                        layout_type: custom:grid-layout
+                        layout:
+                          grid-template-columns: repeat(3, 1fr)
+                          gap: 8px
+                          padding: 0 8px 12px 8px
+                        card_mod:
+                          style: |
+                            ha-card { background: none; box-shadow: none; border: none; }
+                        cards:
+                          - type: custom:button-card
+                            name: Open
+                            icon: mdi:gate-arrow-right
+                            tap_action:
+                              action: call-service
+                              service: script.gate_full_open
+                            styles:
+                              card:
+                                - background: rgba(255, 255, 255, 0.15)
+                                - height: 50px
+                              name:
+                                - font-size: 13px
+                                - font-weight: 500
+                              icon:
+                                - width: 20px
+                                - color: |
+                                    [[[
+                                      return states['binary_sensor.outdoors_main_gate'].state === 'off' ? '#4cd2ff' : '#aaa';
+                                    ]]]
+                            card_mod:
+                              style: |
+                                ha-card { border-radius: 10px !important; }
+                          - type: custom:button-card
+                            name: Partial
+                            icon: mdi:gate-open
+                            tap_action:
+                              action: call-service
+                              service: script.gate_partial_open
+                            styles:
+                              card:
+                                - background: rgba(255, 255, 255, 0.15)
+                                - height: 50px
+                              name:
+                                - font-size: 13px
+                                - font-weight: 500
+                              icon:
+                                - width: 20px
+                                - color: |
+                                    [[[
+                                      return states['binary_sensor.outdoors_main_gate'].state === 'off' ? '#4cd2ff' : '#aaa';
+                                    ]]]
+                            card_mod:
+                              style: |
+                                ha-card { border-radius: 10px !important; }
+                          - type: custom:button-card
+                            name: Close
+                            icon: mdi:gate-arrow-left
+                            tap_action:
+                              action: call-service
+                              service: script.gate_close
+                            styles:
+                              card:
+                                - background: rgba(255, 255, 255, 0.15)
+                                - height: 50px
+                              name:
+                                - font-size: 13px
+                                - font-weight: 500
+                              icon:
+                                - width: 20px
+                                - color: |
+                                    [[[
+                                      return states['binary_sensor.outdoors_main_gate'].state === 'on' ? '#ffb347' : '#aaa';
+                                    ]]]
+                            card_mod:
+                              style: |
+                                ha-card { border-radius: 10px !important; }
+                  - type: custom:stack-in-card
+                    cards:
+                      - type: custom:button-card
+                        name: Garage
+                        icon: mdi:garage
+                        show_label: true
+                        label: |
+                          [[[
+                            return states['binary_sensor.garage_shutter'].state === 'on' ? 'Open' : 'Closed';
+                          ]]]
+                        styles:
+                          card:
+                            - box-shadow: none
+                            - border: none
+                            - background: none
+                            - padding: 12px 16px
+                          name:
+                            - font-size: 16px
+                            - font-weight: 600
+                            - align-self: center
+                          label:
+                            - font-size: 13px
+                          icon:
+                            - width: 36px
+                            - color: |
+                                [[[
+                                  return states['binary_sensor.garage_shutter'].state === 'on' ? 'orange' : 'green';
+                                ]]]
+                        grid:
+                          grid-template-areas: '"i n" "i l"'
+                          grid-template-columns: min-content 1fr
+                          grid-template-rows: min-content min-content
+                      - type: custom:layout-card
+                        layout_type: custom:grid-layout
+                        layout:
+                          grid-template-columns: repeat(2, 1fr)
+                          gap: 8px
+                          padding: 0 8px 12px 8px
+                        card_mod:
+                          style: |
+                            ha-card { background: none; box-shadow: none; border: none; }
+                        cards:
+                          - type: custom:button-card
+                            name: Open
+                            icon: mdi:garage-open-variant
+                            tap_action:
+                              action: call-service
+                              service: script.garage_toggle
+                            styles:
+                              card:
+                                - background: rgba(255, 255, 255, 0.15)
+                                - height: 50px
+                              name:
+                                - font-size: 13px
+                                - font-weight: 500
+                              icon:
+                                - width: 20px
+                                - color: |
+                                    [[[
+                                      return states['binary_sensor.garage_shutter'].state === 'off' ? '#4cd2ff' : '#aaa';
+                                    ]]]
+                            card_mod:
+                              style: |
+                                ha-card { border-radius: 10px !important; }
+                          - type: custom:button-card
+                            name: Close
+                            icon: mdi:garage-variant
+                            tap_action:
+                              action: call-service
+                              service: script.garage_toggle
+                            styles:
+                              card:
+                                - background: rgba(255, 255, 255, 0.15)
+                                - height: 50px
+                              name:
+                                - font-size: 13px
+                                - font-weight: 500
+                              icon:
+                                - width: 20px
+                                - color: |
+                                    [[[
+                                      return states['binary_sensor.garage_shutter'].state === 'on' ? '#ffb347' : '#aaa';
+                                    ]]]
+                            card_mod:
+                              style: |
+                                ha-card { border-radius: 10px !important; }
+
+      - service: timer.start
+        target:
+          entity_id: timer.tablet_camera_view
+        data:
+          duration: *tablet_timer
+
+  tablet_show_security_cam:
+    alias: "Tablet: Security Camera Popup"
+    mode: restart
+    sequence:
+      - service: browser_mod.popup
+        data:
+          browser_id: *tablet_browser_id
+          title: Security
+          size: wide
+          content:
+            type: vertical-stack
+            cards:
+              - type: grid
+                columns: 2
+                square: false
+                card_mod:
+                  style: |
+                    ha-card { background: none; box-shadow: none; }
+                cards:
+                  - type: custom:stack-in-card
+                    cards:
+                      - type: custom:button-card
+                        name: Gate
+                        icon: mdi:gate
+                        show_label: true
+                        label: |
+                          [[[
+                            return states['binary_sensor.outdoors_main_gate'].state === 'on' ? 'Open' : 'Closed';
+                          ]]]
+                        styles:
+                          card:
+                            - box-shadow: none
+                            - border: none
+                            - background: none
+                            - padding: 12px 16px
+                          name:
+                            - font-size: 16px
+                            - font-weight: 600
+                            - align-self: center
+                          label:
+                            - font-size: 13px
+                          icon:
+                            - width: 36px
+                            - color: |
+                                [[[
+                                  return states['binary_sensor.outdoors_main_gate'].state === 'on' ? 'orange' : 'green';
+                                ]]]
+                        grid:
+                          grid-template-areas: '"i n" "i l"'
+                          grid-template-columns: min-content 1fr
+                          grid-template-rows: min-content min-content
+                      - type: custom:layout-card
+                        layout_type: custom:grid-layout
+                        layout:
+                          grid-template-columns: repeat(3, 1fr)
+                          gap: 8px
+                          padding: 0 8px 12px 8px
+                        card_mod:
+                          style: |
+                            ha-card { background: none; box-shadow: none; border: none; }
+                        cards:
+                          - type: custom:button-card
+                            name: Open
+                            icon: mdi:gate-arrow-right
+                            tap_action:
+                              action: call-service
+                              service: script.gate_full_open
+                            styles:
+                              card:
+                                - background: rgba(255, 255, 255, 0.15)
+                                - height: 50px
+                              name:
+                                - font-size: 13px
+                                - font-weight: 500
+                              icon:
+                                - width: 20px
+                                - color: |
+                                    [[[
+                                      return states['binary_sensor.outdoors_main_gate'].state === 'off' ? '#4cd2ff' : '#aaa';
+                                    ]]]
+                            card_mod:
+                              style: |
+                                ha-card { border-radius: 10px !important; }
+                          - type: custom:button-card
+                            name: Partial
+                            icon: mdi:gate-open
+                            tap_action:
+                              action: call-service
+                              service: script.gate_partial_open
+                            styles:
+                              card:
+                                - background: rgba(255, 255, 255, 0.15)
+                                - height: 50px
+                              name:
+                                - font-size: 13px
+                                - font-weight: 500
+                              icon:
+                                - width: 20px
+                                - color: |
+                                    [[[
+                                      return states['binary_sensor.outdoors_main_gate'].state === 'off' ? '#4cd2ff' : '#aaa';
+                                    ]]]
+                            card_mod:
+                              style: |
+                                ha-card { border-radius: 10px !important; }
+                          - type: custom:button-card
+                            name: Close
+                            icon: mdi:gate-arrow-left
+                            tap_action:
+                              action: call-service
+                              service: script.gate_close
+                            styles:
+                              card:
+                                - background: rgba(255, 255, 255, 0.15)
+                                - height: 50px
+                              name:
+                                - font-size: 13px
+                                - font-weight: 500
+                              icon:
+                                - width: 20px
+                                - color: |
+                                    [[[
+                                      return states['binary_sensor.outdoors_main_gate'].state === 'on' ? '#ffb347' : '#aaa';
+                                    ]]]
+                            card_mod:
+                              style: |
+                                ha-card { border-radius: 10px !important; }
+                  - type: custom:stack-in-card
+                    cards:
+                      - type: custom:button-card
+                        name: Garage
+                        icon: mdi:garage
+                        show_label: true
+                        label: |
+                          [[[
+                            return states['binary_sensor.garage_shutter'].state === 'on' ? 'Open' : 'Closed';
+                          ]]]
+                        styles:
+                          card:
+                            - box-shadow: none
+                            - border: none
+                            - background: none
+                            - padding: 12px 16px
+                          name:
+                            - font-size: 16px
+                            - font-weight: 600
+                            - align-self: center
+                          label:
+                            - font-size: 13px
+                          icon:
+                            - width: 36px
+                            - color: |
+                                [[[
+                                  return states['binary_sensor.garage_shutter'].state === 'on' ? 'orange' : 'green';
+                                ]]]
+                        grid:
+                          grid-template-areas: '"i n" "i l"'
+                          grid-template-columns: min-content 1fr
+                          grid-template-rows: min-content min-content
+                      - type: custom:layout-card
+                        layout_type: custom:grid-layout
+                        layout:
+                          grid-template-columns: repeat(2, 1fr)
+                          gap: 8px
+                          padding: 0 8px 12px 8px
+                        card_mod:
+                          style: |
+                            ha-card { background: none; box-shadow: none; border: none; }
+                        cards:
+                          - type: custom:button-card
+                            name: Open
+                            icon: mdi:garage-open-variant
+                            tap_action:
+                              action: call-service
+                              service: script.garage_toggle
+                            styles:
+                              card:
+                                - background: rgba(255, 255, 255, 0.15)
+                                - height: 50px
+                              name:
+                                - font-size: 13px
+                                - font-weight: 500
+                              icon:
+                                - width: 20px
+                                - color: |
+                                    [[[
+                                      return states['binary_sensor.garage_shutter'].state === 'off' ? '#4cd2ff' : '#aaa';
+                                    ]]]
+                            card_mod:
+                              style: |
+                                ha-card { border-radius: 10px !important; }
+                          - type: custom:button-card
+                            name: Close
+                            icon: mdi:garage-variant
+                            tap_action:
+                              action: call-service
+                              service: script.garage_toggle
+                            styles:
+                              card:
+                                - background: rgba(255, 255, 255, 0.15)
+                                - height: 50px
+                              name:
+                                - font-size: 13px
+                                - font-weight: 500
+                              icon:
+                                - width: 20px
+                                - color: |
+                                    [[[
+                                      return states['binary_sensor.garage_shutter'].state === 'on' ? '#ffb347' : '#aaa';
+                                    ]]]
+                            card_mod:
+                              style: |
+                                ha-card { border-radius: 10px !important; }
+              - type: custom:advanced-camera-card
+                cameras:
+                  - camera_entity: camera.cam0
+                  - camera_entity: camera.cam1
+                  - camera_entity: camera.cam2
+                  - camera_entity: camera.cam3
+                  - camera_entity: camera.cam4
+                  - camera_entity: camera.cam5
+                  - camera_entity: camera.cam6
+                  - camera_entity: camera.cam7
+                dimensions:
+                  aspect_ratio: "16:9"
+                  aspect_ratio_mode: static
+                view:
+                  default: live
+                live:
+                  display:
+                    mode: grid
+                    grid_columns: 4
+                    grid_selected_width_factor: 1
+
+automation:
+  - alias: "Tablet: Reload dashboard after HA restart"
+    id: tablet_reload_on_ha_start
+    trigger:
+      - platform: homeassistant
+        event: start
+    action:
+      - delay: "00:00:45"
+      - service: browser_mod.navigate
+        data:
+          browser_id: *tablet_browser_id
+          path: *tablet_dash_path
+
+  - alias: "Tablet: Close Doorbell Popup"
+    trigger:
+      - platform: event
+        event_type: timer.finished
+        event_data:
+          entity_id: timer.tablet_camera_view
+    action:
+      - service: browser_mod.close_popup
+        data:
+          browser_id: *tablet_browser_id
+

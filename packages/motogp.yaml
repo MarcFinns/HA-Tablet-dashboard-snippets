@@ -1,0 +1,63 @@
+# ============================================================================
+# MotoGP Schedule Package
+# ============================================================================
+# Source: MotoGP PulseLive API (unofficial — motogp.com internal API)
+#
+# Season UUID is resolved automatically at runtime by querying /results/seasons
+# and selecting the entry where current == true — no manual updates needed.
+#
+# MotoGP™ category UUID: e8c110ad-64aa-4e8e-8a86-f2f152f6a942
+# ============================================================================
+
+command_line:
+  # Next race: resolves current season UUID, fetches first upcoming event, then its sessions
+  - sensor:
+      name: "MotoGP Next Race"
+      unique_id: motogp_next_race
+      scan_interval: 3600
+      command_timeout: 30
+      value_template: "{{ value_json.name | default('No upcoming race') }}"
+      json_attributes:
+        - name
+        - short_name
+        - date_start
+        - date_end
+        - circuit
+        - country
+        - sessions
+      command: >-
+        python3 -c "import json,urllib.request,datetime;
+        from zoneinfo import ZoneInfo;
+        COUNTRY_TZ={'AR':'America/Argentina/Buenos_Aires','AT':'Europe/Vienna','AU':'Australia/Melbourne','DE':'Europe/Berlin','ES':'Europe/Madrid','FR':'Europe/Paris','GB':'Europe/London','ID':'Asia/Makassar','IT':'Europe/Rome','JP':'Asia/Tokyo','MY':'Asia/Kuala_Lumpur','NL':'Europe/Amsterdam','PT':'Europe/Lisbon','QA':'Asia/Qatar','TH':'Asia/Bangkok','US':'America/Chicago'};
+        today=datetime.date.today().isoformat();
+        r=urllib.request.urlopen('https://api.motogp.pulselive.com/motogp/v1/results/seasons');
+        seasons=json.loads(r.read().decode());r.close();
+        season_uuid=next(s['id'] for s in seasons if s.get('current'));
+        r=urllib.request.urlopen('https://api.motogp.pulselive.com/motogp/v1/results/events?seasonUuid='+season_uuid);
+        events=json.loads(r.read().decode());r.close();
+        event=next(e for e in events if not e.get('test') and e.get('date_end','')[:10]>=today);
+        uuid=event['id'];
+        iso=event.get('country',{}).get('iso','');
+        tz=ZoneInfo(COUNTRY_TZ.get(iso,'UTC'));
+        r=urllib.request.urlopen('https://api.motogp.pulselive.com/motogp/v1/results/sessions?eventUuid='+uuid+'&categoryUuid=e8c110ad-64aa-4e8e-8a86-f2f152f6a942');
+        sessions=json.loads(r.read().decode());r.close();
+        sessions=[{**s,'date':datetime.datetime.fromisoformat(s['date'][:19]).replace(tzinfo=tz).astimezone(ZoneInfo('UTC')).strftime('%Y-%m-%dT%H:%M:%S+00:00')} if s.get('date') else s for s in sessions];
+        event['sessions']=sessions;print(json.dumps(event))"
+
+  # Full season calendar: all events (finished + upcoming)
+  - sensor:
+      name: "MotoGP Season Calendar"
+      unique_id: motogp_season_calendar
+      scan_interval: 86400
+      command_timeout: 30
+      value_template: "{{ value_json.events | length }}"
+      json_attributes:
+        - events
+      command: >-
+        python3 -c "import json,urllib.request;
+        r=urllib.request.urlopen('https://api.motogp.pulselive.com/motogp/v1/results/seasons');
+        seasons=json.loads(r.read().decode());r.close();
+        season_uuid=next(s['id'] for s in seasons if s.get('current'));
+        r=urllib.request.urlopen('https://api.motogp.pulselive.com/motogp/v1/results/events?seasonUuid='+season_uuid);
+        events=json.loads(r.read().decode());r.close();
+        print(json.dumps({'events':events}))"

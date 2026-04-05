@@ -1,0 +1,82 @@
+# ============================================================================
+# F1 Schedule Package
+# ============================================================================
+# - ESPN API: full season calendar, next race, circuit, and session times
+# ============================================================================
+
+rest:
+  - resource: http://site.api.espn.com/apis/site/v2/sports/racing/f1/scoreboard
+    scan_interval: 3600
+    sensor:
+      - name: "F1 Raw Data"
+        unique_id: f1_raw_data
+        value_template: "OK"
+        json_attributes:
+          - events
+          - leagues
+
+  - resource_template: >-
+      {% set base = 'http://site.api.espn.com/apis/site/v2/sports/racing/f1/scoreboard' %}
+      {% set start = now().strftime('%Y%m%d') %}
+      {% set end = now().replace(month=12, day=31).strftime('%Y%m%d') %}
+      {{ base }}?dates={{ start }}-{{ end }}
+    scan_interval: 3600
+    sensor:
+      - name: "F1 Next Race"
+        unique_id: f1_next_race
+        value_template: "{{ value_json.events[0].name | default('No upcoming race') }}"
+        json_attributes_path: "$.events[0]"
+        json_attributes:
+          - name
+          - date
+          - competitions
+          - circuit
+
+      - name: "F1 Future Data"
+        unique_id: f1_future_data
+        value_template: "{{ value_json.events | count }}"
+        json_attributes:
+          - events
+
+template:
+  - sensor:
+      - name: "F1 Upcoming Races"
+        unique_id: f1_upcoming_races
+        icon: mdi:calendar-month
+        state: >
+          {% set events = state_attr('sensor.f1_future_data', 'events') | default([], true) %}
+          {{ [events | count - 1, 0] | max }}
+        attributes:
+          races: >
+            {% set events = state_attr('sensor.f1_future_data', 'events') | default([], true) %}
+            {% set leagues = state_attr('sensor.f1_raw_data', 'leagues') | default([], true) %}
+            {% set calendar = leagues[0].calendar if leagues else [] %}
+            {% set ns = namespace(races=[]) %}
+            {% for event in events[1:] %}
+              {% set event_ns = namespace(round='?', race_date=event.date) %}
+              {% for race in calendar %}
+                {% if event_ns.round == '?' and race.label == event.name %}
+                  {% set event_ns.round = loop.index %}
+                {% endif %}
+              {% endfor %}
+              {% for competition in event.competitions | default([], true) %}
+                {% if competition.type.abbreviation == 'Race' %}
+                  {% set event_ns.race_date = competition.date %}
+                {% endif %}
+              {% endfor %}
+              {% set circuit = event.circuit | default({}, true) %}
+              {% set address = circuit.address | default({}, true) %}
+              {% set ns.races = ns.races + [{
+                'round': event_ns.round,
+                'date': event_ns.race_date,
+                'raceName': event.name,
+                'Circuit': {
+                  'circuitName': circuit.fullName | default(''),
+                  'Location': {
+                    'locality': address.city | default(''),
+                    'country': address.country | default('')
+                  }
+                }
+              }] %}
+            {% endfor %}
+            {{ ns.races }}

@@ -1,0 +1,53 @@
+template:
+  - sensor:
+      - name: "MA Active Player"
+        unique_id: ma_active_player
+        state: >
+          {% set ma_players = integration_entities('music_assistant')
+              | select('match', 'media_player\.')
+              | list %}
+          {% set ns = namespace(player='') %}
+          {% for s in states.media_player %}
+            {% if s.entity_id in ma_players
+                and (s.state == 'playing' or s.state == 'paused') %}
+              {% set ns.player = s.entity_id %}
+            {% endif %}
+          {% endfor %}
+          {{ ns.player }}
+        attributes:
+          media_title: >
+            {% set ma_players = integration_entities('music_assistant') | select('match', 'media_player\.') | list %}
+            {% set ns = namespace(player='') %}
+            {% for s in states.media_player %}
+              {% if s.entity_id in ma_players and (s.state == 'playing' or s.state == 'paused') %}
+                {% set ns.player = s.entity_id %}
+              {% endif %}
+            {% endfor %}
+            {{ state_attr(ns.player, 'media_title') if ns.player else '' }}
+          media_artist: >
+            {% set ma_players = integration_entities('music_assistant') | select('match', 'media_player\.') | list %}
+            {% set ns = namespace(player='') %}
+            {% for s in states.media_player %}
+              {% if s.entity_id in ma_players and (s.state == 'playing' or s.state == 'paused') %}
+                {% set ns.player = s.entity_id %}
+              {% endif %}
+            {% endfor %}
+            {{ state_attr(ns.player, 'media_artist') if ns.player else '' }}
+          player_state: >
+            {% set ma_players = integration_entities('music_assistant') | select('match', 'media_player\.') | list %}
+            {% set ns = namespace(player='') %}
+            {% for s in states.media_player %}
+              {% if s.entity_id in ma_players and (s.state == 'playing' or s.state == 'paused') %}
+                {% set ns.player = s.entity_id %}
+              {% endif %}
+            {% endfor %}
+            {{ states(ns.player) if ns.player else 'idle' }}
+          player_name: >
+            {% set ma_players = integration_entities('music_assistant') | select('match', 'media_player\.') | list %}
+            {% set ns = namespace(player='') %}
+            {% for s in states.media_player %}
+              {% if s.entity_id in ma_players and (s.state == 'playing' or s.state == 'paused') %}
+                {% set ns.player = s.entity_id %}
+              {% endif %}
+            {% endfor %}
+            {{ state_attr(ns.player, 'friendly_name') if ns.player else '' }}
