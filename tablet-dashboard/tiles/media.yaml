@@ -1,0 +1,108 @@
+type: custom:button-card
+template: glass_tile
+name: Media
+icon: mdi:music
+label: |
+  [[[
+    const sensor = states['sensor.ma_active_player'];
+    if (!sensor || !sensor.state) return 'Not playing';
+    const state = sensor.attributes.player_state;
+    if (state === 'playing' || state === 'paused') {
+      const artist = sensor.attributes.media_artist || '';
+      const title = sensor.attributes.media_title || '';
+      const player = sensor.attributes.player_name || '';
+      const icon = state === 'playing' ? '▶' : '⏸';
+      const row = (text, style = '') => {
+        if (!text) return '';
+        const base = `display:block;width:100%;text-align:center;line-height:1.5;${style}`;
+        if (text.length > 20)
+          return `<marquee scrollamount="2" style="${base}">${text}</marquee>`;
+        return `<div style="${base};overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${text}</div>`;
+      };
+      return `<div style="width:100%;">${row(icon)}${row(artist)}${row(title)}${row(player, 'opacity:0.65;')}</div>`;
+    }
+    return 'Not playing';
+  ]]]
+tap_action:
+  action: fire-dom-event
+  browser_mod:
+    service: browser_mod.popup
+    data:
+      title: Media
+      initial_style: fullscreen
+      icons:
+        - icon: mdi:volume-minus
+          class: media-header-action
+          close: false
+          action:
+            action: call-service
+            service: button.press
+            data:
+              entity_id: button.play_ir_denon_volume_down
+        - icon: mdi:volume-plus
+          class: media-header-action
+          close: false
+          action:
+            action: call-service
+            service: button.press
+            data:
+              entity_id: button.play_ir_denon_volume_up
+        - icon: mdi:disc
+          class: media-header-action media-group-start
+          close: false
+          action:
+            action: call-service
+            service: button.press
+            data:
+              entity_id: button.play_ir_denon_source_cd
+        - icon: mdi:radio
+          class: media-header-action
+          close: false
+          action:
+            action: call-service
+            service: button.press
+            data:
+              entity_id: button.play_ir_denon_source_tuner
+        - icon: mdi:power
+          class: media-header-action media-group-start
+          close: false
+          action:
+            action: call-service
+            service: button.press
+            data:
+              entity_id: button.play_ir_denon_power
+      popup_styles:
+        - style: all
+          styles: |
+            ha-dialog-header {
+              --mdc-icon-button-size: 18px;
+              --mdc-icon-size: 14px;
+            }
+            .media-header-action {
+              border-radius: 999px;
+              background: #D0D0D0 !important;
+              color: black !important;
+              display: inline-flex !important;
+              align-items: center !important;
+              justify-content: center !important;
+              margin-left: 8px !important;
+            }
+            .media-header-action:last-of-type {
+              margin-right: 16px !important;
+            }
+            .media-group-start {
+              margin-left: 20px !important;
+            }
+            @media (hover: hover) {
+              .media-header-action:hover {
+                background: white !important;
+              }
+            }
+      content: !include ../popups/media_detail.yaml
+styles:
+  icon:
+    - color: |
+        [[[
+          const state = states['sensor.ma_active_player']?.attributes?.player_state;
+          return state === 'playing' ? '#cda7ff' : 'var(--primary-text-color)';
+        ]]]

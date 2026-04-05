@@ -1,0 +1,22 @@
+type: custom:button-card
+template: glass_tile
+name: Air Quality
+icon: mdi:air-filter
+label: |
+  [[[
+    const gnd = states['sensor.air_quality_level_000'].state;
+    const first = states['sensor.air_quality_level'].state;
+    const second = states['sensor.air_quality_level_002'].state;
+    return `<b>Ground Floor:</b> ${gnd}<br><b>First Floor:</b> ${first}<br><b>Second Floor:</b> ${second}`;
+  ]]]
+tap_action:
+  action: fire-dom-event
+  browser_mod:
+    service: browser_mod.popup
+    data:
+      title: Air Quality
+      size: fullscreen
+      content: !include ../popups/airquality_detail.yaml
+styles:
+  icon:
+    - color: "#43d18f"

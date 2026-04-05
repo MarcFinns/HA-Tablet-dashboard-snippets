@@ -1,0 +1,281 @@
+type: vertical-stack
+cards:
+  # ── MOWER TITLE ──────────────────────────────────────────
+  - type: heading
+    heading: BatMower
+    heading_style: title
+    icon: mdi:robot-mower
+    card_mod:
+      style: |
+        h1 { font-size: 20px; }
+
+  # ── MAIN MOWER CARD ──────────────────────────────────────
+  - type: vertical-stack
+    cards:
+      # Emergency Alert (Only shows if status is 7)
+      - type: conditional
+        conditions:
+          - entity: sensor.batmower_mower_status
+            state: "7"
+        card:
+          type: markdown
+          content: " "
+          title: Batmower needs help
+          card_mod:
+            style: |
+              ha-card {
+                color: white;
+                background-color: red;
+                text-align: center;
+              }
+
+      # Main Interface (Active when Winter Mode is OFF)
+      - type: conditional
+        conditions:
+          - condition: state
+            entity: binary_sensor.batmower_winter_mode
+            state: "off"
+        card:
+          type: vertical-stack
+          cards:
+            # Top Row: 8 Status Sensors
+            - type: horizontal-stack
+              cards:
+                - type: custom:button-card
+                  entity: sensor.batmower_mower_status_duration
+                  show_name: false
+                  show_state: true
+                  styles:
+                    card:
+                      - height: 50px
+                      - border: 0px
+                - type: custom:button-card
+                  entity: sensor.batmower_mower_blades_quality
+                  show_name: false
+                  show_state: true
+                  styles:
+                    card:
+                      - height: 50px
+                      - border: 0px
+                - type: custom:button-card
+                  entity: binary_sensor.batmower_health_alarm
+                  show_name: false
+                  show_state: true
+                  styles:
+                    card:
+                      - height: 50px
+                      - border: 0px
+                - type: custom:button-card
+                  entity: sensor.batmower_mower_distance
+                  show_name: false
+                  show_state: true
+                  styles:
+                    card:
+                      - height: 50px
+                      - border: 0px
+                - type: custom:button-card
+                  entity: sensor.batmower_mower_battery_charge
+                  show_name: false
+                  show_state: true
+                  styles:
+                    card:
+                      - height: 50px
+                      - border: 0px
+                - type: custom:button-card
+                  entity: sensor.batmower_wlan_rssi
+                  show_name: false
+                  show_state: true
+                  styles:
+                    card:
+                      - height: 50px
+                      - border: 0px
+                - type: custom:button-card
+                  entity: sensor.batmower_health_climate_temperature
+                  show_name: false
+                  show_state: true
+                  styles:
+                    card:
+                      - height: 50px
+                      - border: 0px
+                - type: custom:button-card
+                  entity: sensor.batmower_health_climate_humidity
+                  show_name: false
+                  show_state: true
+                  styles:
+                    card:
+                      - height: 50px
+                      - border: 0px
+
+            # Main Control Tile (display only)
+            - type: tile
+              entity: lawn_mower.batmower_automower
+              show_entity_picture: true
+              vertical: true
+              card_mod:
+                style: |
+                  ha-card { border-width: 0; }
+
+            # Start/Dock Buttons Row
+            - type: horizontal-stack
+              cards:
+                - type: custom:button-card
+                  entity: button.batmower_start
+                  show_name: false
+                  show_icon: true
+                  show_entity_picture: false
+                  icon: mdi:play
+                  size: 34px
+                  tap_action:
+                    action: call-service
+                    service: lawn_mower.start_mowing
+                    service_data:
+                      entity_id: lawn_mower.batmower_automower
+                  styles:
+                    card:
+                      - height: 55px
+                      - padding: 0px
+                      - border-radius: 12px
+                - type: custom:button-card
+                  entity: button.batmower_start
+                  show_name: false
+                  show_icon: true
+                  show_entity_picture: false
+                  icon: mdi:home-import-outline
+                  size: 34px
+                  tap_action:
+                    action: call-service
+                    service: lawn_mower.dock
+                    service_data:
+                      entity_id: lawn_mower.batmower_automower
+                  styles:
+                    card:
+                      - height: 55px
+                      - padding: 0px
+                      - border-radius: 12px
+
+            # BOTTOM ROW: Mode Buttons
+            - type: horizontal-stack
+              cards:
+                - type: custom:button-card
+                  entity: button.batmower_auto
+                  show_name: false
+                  show_icon: true
+                  show_entity_picture: false
+                  size: 34px
+                  tap_action:
+                    action: call-service
+                    service: button.press
+                    service_data:
+                      entity_id: button.batmower_auto
+                  styles:
+                    card:
+                      - height: 55px
+                      - padding: 0px
+                      - border-radius: 12px
+                      - background: |
+                          [[[
+                            if (states['sensor.batmower_mower_mode'].state == '0')
+                              return 'var(--state-active-color)';
+                            return 'rgba(255,255,255,0.05)';
+                          ]]]
+                - type: custom:button-card
+                  entity: button.batmower_man
+                  show_name: false
+                  show_icon: true
+                  show_entity_picture: false
+                  size: 34px
+                  tap_action:
+                    action: call-service
+                    service: button.press
+                    service_data:
+                      entity_id: button.batmower_man
+                  styles:
+                    card:
+                      - height: 55px
+                      - padding: 0px
+                      - border-radius: 12px
+                      - background: |
+                          [[[
+                            if (states['sensor.batmower_mower_mode'].state == '1')
+                              return 'var(--state-active-color)';
+                            return 'rgba(255,255,255,0.05)';
+                          ]]]
+                - type: custom:button-card
+                  entity: button.batmower_eod
+                  show_name: false
+                  show_icon: true
+                  show_entity_picture: false
+                  size: 34px
+                  tap_action:
+                    action: call-service
+                    service: button.press
+                    service_data:
+                      entity_id: button.batmower_eod
+                  styles:
+                    card:
+                      - height: 55px
+                      - padding: 0px
+                      - border-radius: 12px
+                      - background: |
+                          [[[
+                            if (states['sensor.batmower_mower_mode'].state == '2')
+                              return 'var(--state-active-color)';
+                            return 'rgba(255,255,255,0.05)';
+                          ]]]
+
+            # Mowing Graph
+            - type: custom:mini-graph-card
+              name: Daily mowing time
+              entities:
+                - entity: sensor.daily_mowing_time
+              aggregate_func: max
+              group_by: date
+              hour24: true
+              hours_to_show: 360
+              line_color: green
+              show:
+                graph: bar
+                icon: false
+
+  # ── SPRINKLER SECTION ────────────────────────────────────
+  - type: heading
+    heading: Sprinklers
+    heading_style: title
+    icon: mdi:sprinkler-variant
+    card_mod:
+      style: |
+        h1 { font-size: 20px; }
+
+  - type: entities
+    title: Garden Irrigation
+    show_header_toggle: false
+    entities:
+      - entity: binary_sensor.irrigation_unlimited_c1_m
+        name: Controller Status
+      - entity: input_boolean.irrigation_is_suspended
+        name: Suspended
+      - entity: input_datetime.irrigation_suspended_until
+        name: Suspended Until
+
+  - type: grid
+    columns: 3
+    square: false
+    cards:
+      - type: tile
+        entity: valve.sprinkler_1
+        name: Zone 1
+      - type: tile
+        entity: valve.sprinkler_2
+        name: Zone 2
+      - type: tile
+        entity: valve.sprinkler_3
+        name: Zone 3
+      - type: tile
+        entity: valve.sprinkler_4
+        name: Zone 4
+      - type: tile
+        entity: valve.sprinkler_5
+        name: Zone 5
+      - type: tile
+        entity: valve.sprinkler_6
+        name: Zone 6

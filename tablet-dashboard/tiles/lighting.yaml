@@ -1,0 +1,25 @@
+type: custom:button-card
+template: glass_tile
+name: Lighting
+icon: mdi:lightbulb-group
+label: |
+  [[[
+    const gnd_on = states['sensor.ground_floor_lights_on'].state;
+    const gnd_total = states['sensor.ground_floor_lights_total'].state;
+    const first_on = states['sensor.first_floor_lights_on'].state;
+    const first_total = states['sensor.first_floor_lights_total'].state;
+    const second_on = states['sensor.second_floor_lights_on'].state;
+    const second_total = states['sensor.second_floor_lights_total'].state;
+    return `<b>Ground Floor:</b> ${gnd_on}/${gnd_total}<br><b>First Floor:</b> ${first_on}/${first_total}<br><b>Second Floor:</b> ${second_on}/${second_total}`;
+  ]]]
+tap_action:
+  action: fire-dom-event
+  browser_mod:
+    service: browser_mod.popup
+    data:
+      title: Lighting
+      size: wide
+      content: !include ../popups/lighting_detail.yaml
+styles:
+  icon:
+    - color: "#ffd479"

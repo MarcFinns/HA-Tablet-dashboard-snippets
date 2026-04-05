@@ -1,0 +1,23 @@
+type: custom:button-card
+template: glass_tile
+name: Energy
+icon: mdi:solar-power
+label: |
+  [[[
+    const price = parseFloat(states['sensor.hegg_energy_current_hour_price'].state).toFixed(2);
+    const minPrice = parseFloat(states['sensor.hegg_energy_min_price'].state).toFixed(2);
+    const grid = (parseFloat(states['sensor.calculated_net_grid_flow'].state) / 1000).toFixed(1);
+    const solar = (parseFloat(states['sensor.solar_power_w'].state) / 1000).toFixed(1);
+    return `<b>Now:</b> €${price}/kWh<br><b>Low:</b> €${minPrice}/kWh<br><b>Grid:</b> ${grid} kW<br><b>Solar:</b> ${solar} kW`;
+  ]]]
+tap_action:
+  action: fire-dom-event
+  browser_mod:
+    service: browser_mod.popup
+    data:
+      title: Energy Details
+      size: wide
+      content: !include ../popups/energy_detail.yaml
+styles:
+  icon:
+    - color: "#ffb347"

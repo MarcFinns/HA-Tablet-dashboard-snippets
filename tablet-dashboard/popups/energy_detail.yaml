@@ -1,0 +1,149 @@
+type: vertical-stack
+cards:
+  - type: vertical-stack
+    cards:
+      - type: custom:button-card
+        name: "Energy Prices Today"
+        styles:
+          card:
+            - background: var(--tablet-card-bg)
+            - border-radius: 12px
+            - padding: 8px
+            - margin-bottom: 0px
+          name:
+            - font-size: 20px
+            - font-weight: 600
+            - text-align: left
+        show_icon: false
+        tap_action:
+          action: none
+
+      - type: entities
+        entities:
+          - entity: sensor.hegg_gas_current_hour_price
+          - entity: sensor.hegg_energy_current_hour_price
+          - entity: sensor.hegg_energy_max_price
+          - entity: sensor.hegg_energy_min_price
+        show_header_toggle: false
+        card_mod:
+          style: |
+            ha-card {
+              background: var(--tablet-card-bg);
+              border-radius: 12px;
+            }
+
+  - type: vertical-stack
+    cards:
+      - type: custom:button-card
+        name: "Electricity Price Chart"
+        styles:
+          card:
+            - background: var(--tablet-card-bg)
+            - border-radius: 12px
+            - padding: 8px
+            - margin-bottom: 0px
+          name:
+            - font-size: 20px
+            - font-weight: 600
+            - text-align: left
+        show_icon: false
+        tap_action:
+          action: none
+
+      - type: custom:apexcharts-card
+        graph_span: 36h
+        card_mod:
+          style: |
+            ha-card {
+              background: rgba(255, 255, 255, 0.08) !important;
+              border: 1px solid rgba(255, 255, 255, 0.15);
+              border-radius: 12px;
+            }
+        header:
+          show: false
+        span:
+          start: hour
+          offset: "-3h"
+        now:
+          show: true
+          label: Now
+        yaxis:
+          - id: price
+            decimals: 2
+            min: 0
+            apex_config:
+              tickAmount: 10
+        apex_config:
+          xaxis:
+            type: datetime
+            labels:
+              datetimeFormatter:
+                hour: HH:mm
+        series:
+          - entity: sensor.hegg_energy_prices_extended
+            name: Price this hour
+            yaxis_id: price
+            float_precision: 2
+            data_generator: |
+              const current_hour_price = entity.attributes.prices || [];
+              return current_hour_price.map((entry) => {
+                return [new Date(entry.timestamp).getTime(), entry.price];
+              });
+            type: column
+            show:
+              extremas: true
+            opacity: 0.8
+
+  - type: vertical-stack
+    cards:
+      - type: custom:button-card
+        name: "Energy Usage"
+        styles:
+          card:
+            - background: var(--tablet-card-bg)
+            - border-radius: 12px
+            - padding: 8px
+            - margin-bottom: 0px
+          name:
+            - font-size: 20px
+            - font-weight: 600
+            - text-align: left
+        show_icon: false
+        tap_action:
+          action: none
+
+      - type: energy-usage-graph
+        card_mod:
+          style: |
+            ha-card {
+              background: rgba(255, 255, 255, 0.08) !important;
+              border: 1px solid rgba(255, 255, 255, 0.15);
+              border-radius: 12px;
+            }
+
+  - type: vertical-stack
+    cards:
+      - type: custom:button-card
+        name: "Solar Production"
+        styles:
+          card:
+            - background: var(--tablet-card-bg)
+            - border-radius: 12px
+            - padding: 8px
+            - margin-bottom: 0px
+          name:
+            - font-size: 20px
+            - font-weight: 600
+            - text-align: left
+        show_icon: false
+        tap_action:
+          action: none
+
+      - type: energy-solar-graph
+        card_mod:
+          style: |
+            ha-card {
+              background: rgba(255, 255, 255, 0.08) !important;
+              border: 1px solid rgba(255, 255, 255, 0.15);
+              border-radius: 12px;
+            }

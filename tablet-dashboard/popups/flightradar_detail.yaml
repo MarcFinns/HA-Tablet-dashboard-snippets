@@ -1,0 +1,51 @@
+type: custom:layout-card
+layout_type: custom:grid-layout
+layout:
+  grid-template-rows: 150px 1fr
+  grid-gap: 8px
+  margin: 0px
+cards:
+  - type: markdown
+    view_layout:
+      grid-row: 1
+    card_mod:
+      style: |
+        ha-card {
+          height: 150px !important;
+          overflow-y: auto;
+          box-sizing: border-box;
+          border-radius: 12px;
+          background: rgba(255, 255, 255, 0.08) !important;
+          border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+        img { vertical-align: middle; }
+    content: >-
+      {% set data = state_attr('sensor.flightradar24_current_in_area', 'flights') | default([], true) | list %}
+      {% if data | length == 0 %}
+      *No flights in area*
+      {% endif %}
+      {% for flight in data[:5] %}
+      **✈ {{ flight.callsign }}** ({{ flight.flight_number }}) · {{ flight.aircraft_model }}
+      {{ flight.airline_short }} · {{ flight.airport_origin_city }}{% if flight.airport_origin_country_code %} <img src="https://flagsapi.com/{{ flight.airport_origin_country_code }}/shiny/16.png" title='{{ flight.airport_origin_country_name }}'/>{% endif %} → {{ flight.airport_destination_city }}{% if flight.airport_destination_country_code %} <img src="https://flagsapi.com/{{ flight.airport_destination_country_code }}/shiny/16.png" title='{{ flight.airport_destination_country_name }}'/>{% endif %}
+      {% if flight.time_scheduled_departure %}Dep: {{ flight.time_scheduled_departure | timestamp_custom('%H:%M') }}{% endif %}{% if flight.time_scheduled_arrival %} · Arr: {{ flight.time_scheduled_arrival | timestamp_custom('%H:%M') }}{% endif %} · Alt: {{ flight.altitude }} ft{% if flight.altitude > 0 %} ({{ (flight.altitude * 0.3048) | round(0) }} m){% endif %} · {{ (flight.ground_speed * 1.852) | round(0) }} km/h
+
+      {% endfor %}
+
+  - type: iframe
+    view_layout:
+      grid-row: 2
+    url: https://globe.adsb.fi/?enableLabels&trackLabels&zoom=10&hideSideBar&lat=YOUR_HOME_LATITUDE&lon=YOUR_HOME_LONGITUDE&SiteLat=YOUR_HOME_LATITUDE&SiteLon=YOUR_HOME_LONGITUDE
+    card_mod:
+      style: |
+        ha-card {
+          /* 160px (top card) + 56px (HA header) + 40px (buffer for legend) = 256px */
+          height: calc(100vh - 256px) !important;
+          padding: 0 !important;
+          margin: 0 !important;
+          border-radius: 12px; /* Restored rounded corners */
+          overflow: hidden; /* Ensures map doesn't 'leak' out of rounded corners */
+        }
+        iframe {
+          height: 100% !important;
+          border: none;
+        }

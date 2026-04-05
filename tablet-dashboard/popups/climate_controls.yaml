@@ -1,0 +1,191 @@
+type: vertical-stack
+cards:
+  - type: grid
+    columns: 2
+    square: false
+    card_mod:
+      style: |
+        ha-card {
+          background: none;
+          box-shadow: none;
+          padding: 0;
+        }
+    cards:
+      - type: thermostat
+        entity: climate.living_room_thermostat
+        features:
+          - type: climate-hvac-modes
+            hvac_modes:
+              - heat
+              - "off"
+        show_current_as_primary: true
+        card_mod:
+          style: |
+            ha-card {
+              background: rgba(255, 255, 255, 0.08) !important;
+              border: 1px solid rgba(255, 255, 255, 0.15);
+              border-radius: 12px;
+            }
+      - type: thermostat
+        entity: climate.master_bedroom
+        features:
+          - type: climate-hvac-modes
+            hvac_modes:
+              - heat
+              - "off"
+        show_current_as_primary: true
+        card_mod:
+          style: |
+            ha-card {
+              background: rgba(255, 255, 255, 0.08) !important;
+              border: 1px solid rgba(255, 255, 255, 0.15);
+              border-radius: 12px;
+            }
+
+  - type: custom:apexcharts-card
+    graph_span: 24h
+    card_mod:
+      style: |
+        ha-card {
+          background: rgba(255, 255, 255, 0.08) !important;
+          border: 1px solid rgba(255, 255, 255, 0.15);
+          border-radius: 12px;
+        }
+    header:
+      show: true
+      title: Temperatures (Past 24h)
+      show_states: true
+      colorize_states: true
+    now:
+      show: true
+      label: Now
+    yaxis:
+      - id: temp
+        min: ~10
+        max: ~30
+        decimals: 1
+        apex_config:
+          tickAmount: 8
+          title:
+            text: Temperature (°C)
+    apex_config:
+      chart:
+        height: 220
+      stroke:
+        width: 2
+      legend:
+        show: true
+        position: bottom
+      tooltip:
+        enabled: true
+        shared: true
+    series:
+      - entity: sensor.living_room_thermostat_temperature
+        name: Living Room
+        yaxis_id: temp
+        stroke_width: 2
+        color: "#2196F3"
+        show:
+          legend_value: true
+      - entity: sensor.master_bathroom_temperature_2
+        name: Master Bath
+        yaxis_id: temp
+        stroke_width: 2
+        color: "#FF9800"
+        show:
+          legend_value: true
+      - entity: sensor.kids_bathroom_temperature_2
+        name: Kids Bath
+        yaxis_id: temp
+        stroke_width: 2
+        color: "#9C27B0"
+        show:
+          legend_value: true
+      - entity: sensor.master_bedroom_temperature
+        name: Master Bedroom
+        yaxis_id: temp
+        stroke_width: 2
+        color: "#4CAF50"
+        show:
+          legend_value: true
+      - entity: sensor.kids_room_temperature
+        name: Kid's Room
+        yaxis_id: temp
+        stroke_width: 2
+        color: "#E91E63"
+        show:
+          legend_value: true
+      - entity: sensor.outdoors_temperature
+        name: Outdoor
+        yaxis_id: temp
+        stroke_width: 3
+        color: "#607D8B"
+        show:
+          legend_value: true
+
+  - type: custom:apexcharts-card
+    graph_span: 24h
+    card_mod:
+      style: |
+        ha-card {
+          background: rgba(255, 255, 255, 0.08) !important;
+          border: 1px solid rgba(255, 255, 255, 0.15);
+          border-radius: 12px;
+        }
+    header:
+      show: true
+      title: Humidity (Past 24h)
+      show_states: true
+      colorize_states: true
+    now:
+      show: true
+      label: Now
+    yaxis:
+      - id: humidity
+        min: 30
+        max: 100
+        decimals: 0
+        apex_config:
+          tickAmount: 7
+          title:
+            text: Humidity (%)
+    apex_config:
+      chart:
+        height: 200
+      stroke:
+        width: 2
+      legend:
+        show: true
+        position: bottom
+      tooltip:
+        enabled: true
+        shared: true
+    series:
+      - entity: sensor.living_room_thermostat_humidity
+        name: Living Room
+        yaxis_id: humidity
+        stroke_width: 2
+        color: "#2196F3"
+        show:
+          legend_value: true
+      - entity: sensor.master_bathroom_humidity
+        name: Master Bath
+        yaxis_id: humidity
+        stroke_width: 2
+        color: "#FF9800"
+        show:
+          legend_value: true
+      - entity: sensor.kids_bathroom_humidity
+        name: Kids Bath
+        yaxis_id: humidity
+        stroke_width: 2
+        color: "#9C27B0"
+        show:
+          legend_value: true
+      - entity: sensor.master_bedroom_humidity
+        name: Master Bedroom
+        yaxis_id: humidity
+        stroke_width: 2
+        color: "#4CAF50"
+        show:
+          legend_value: true

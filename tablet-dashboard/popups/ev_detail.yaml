@@ -1,0 +1,55 @@
+type: grid
+columns: 3
+square: false
+cards:
+  - type: entities
+    title: EV Charger
+    show_header_toggle: false
+    card_mod:
+      style: |
+        ha-card {
+          background: rgba(255, 255, 255, 0.08) !important;
+          border: 1px solid rgba(255, 255, 255, 0.15);
+          border-radius: 12px;
+        }
+    entities:
+      - entity: binary_sensor.ev_charging_status
+        name: Charging
+      - entity: sensor.ev_current_power_kw
+        name: Power (kW)
+      - entity: sensor.ev_session_energy
+        name: Session Energy (kWh)
+      - entity: sensor.ev_charge_duration
+        name: Charge Duration
+
+  - type: entities
+    title: Model 3
+    card_mod:
+      style: |
+        ha-card {
+          background: rgba(255, 255, 255, 0.08) !important;
+          border: 1px solid rgba(255, 255, 255, 0.15);
+          border-radius: 12px;
+        }
+    entities:
+      - entity: sensor.tesla_model_3_model_3_odometer
+      - entity: sensor.tesla_model_3_model_3_battery_level
+      - entity: sensor.model_3_charge_limit
+      - entity: sensor.tesla_model_3_model_3_rated_range
+      - entity: sensor.tesla_model_3_model_3_charger_power
+
+  - type: entities
+    title: Model Y
+    card_mod:
+      style: |
+        ha-card {
+          background: rgba(255, 255, 255, 0.08) !important;
+          border: 1px solid rgba(255, 255, 255, 0.15);
+          border-radius: 12px;
+        }
+    entities:
+      - entity: sensor.tesla_model_y_model_y_odometer
+      - entity: sensor.tesla_model_y_model_y_battery_level
+      - entity: sensor.model_y_charge_limit
+      - entity: sensor.tesla_model_y_model_y_rated_range
+      - entity: sensor.tesla_model_y_model_y_charger_power

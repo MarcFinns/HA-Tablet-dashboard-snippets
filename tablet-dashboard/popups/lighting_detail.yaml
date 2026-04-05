@@ -1,0 +1,90 @@
+type: grid
+columns: 3
+square: false
+cards:
+  - type: entities
+    title: Ground Floor
+    card_mod:
+      style: |
+        ha-card {
+          background: rgba(255, 255, 255, 0.08) !important;
+          border: 1px solid rgba(255, 255, 255, 0.15);
+          border-radius: 12px;
+        }
+    entities:
+      - entity: light.entrance_light
+        name: Entrance
+      - entity: light.kitchen_cooker_light
+        name: Cooker
+      - entity: light.kitchen_sink_light
+        name: Sink
+      - entity: light.living_room_bookshelf_light
+        name: Bookshelf
+      - entity: light.living_room_sofa_light
+        name: Sofa
+      - entity: light.living_room_table_light
+        name: Table
+      - entity: light.living_room_tv_corner_light
+        name: TV Corner
+      - entity: light.storage_room_light
+        name: Storage
+      - entity: light.toilet_0_light
+        name: Toilet 0
+
+  - type: entities
+    title: First Floor
+    card_mod:
+      style: |
+        ha-card {
+          background: rgba(255, 255, 255, 0.08) !important;
+          border: 1px solid rgba(255, 255, 255, 0.15);
+          border-radius: 12px;
+        }
+    entities:
+      - entity: light.corridor_1_light
+        name: Corridor 1
+      - entity: light.master_bedroom_light
+        name: Master Bedroom
+      - entity: light.wardrobe_1_light
+        name: Wardrobe Primary
+      - entity: light.master_bathroom_light
+        name: Master Bathroom
+      - entity: light.master_bathroom_mirror
+        name: Bathroom Mirror
+      - entity: light.office_light
+        name: Office
+      - entity: light.wardrobe_2_light
+        name: Wardrobe Secondary
+      - entity: light.toilet_1_light
+        name: Toilet 1
+      - entity: light.mancave_light
+        name: ManCave
+
+  - type: entities
+    title: Second Floor
+    card_mod:
+      style: |
+        ha-card {
+          background: rgba(255, 255, 255, 0.08) !important;
+          border: 1px solid rgba(255, 255, 255, 0.15);
+          border-radius: 12px;
+        }
+    entities:
+      - entity: light.corridor_2_light
+        name: Corridor 2
+      - entity: light.child_1_room_light          # ← rename to your entity
+        name: Child 1
+      - entity: light.child_1_room_ambient_light  # ← rename to your entity
+        name: Child 1 Ambient
+      - entity: light.child_2_room_light          # ← rename to your entity
+        name: Child 2
+      - entity: light.kids_bathroom_light
+        name: Kids Bathroom
+      - entity: light.kids_bathroom_mirror
+        name: Kids Mirror
+      - entity: light.toilet_2_light
+        name: Toilet 2
+      - entity: light.laundry_room_light
+        name: Laundry Room
+      - entity: light.attic_light
+        name: Attic

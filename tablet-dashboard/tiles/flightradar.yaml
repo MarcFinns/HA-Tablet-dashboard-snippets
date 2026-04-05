@@ -1,0 +1,21 @@
+type: custom:button-card
+template: glass_tile
+name: Flightradar
+icon: mdi:airplane
+label: |
+  [[[
+    const flights = states['sensor.flightradar24_current_in_area']?.attributes?.flights || [];
+    if (flights.length === 0) return `<b>No flights in area</b>`;
+    return flights.slice(0, 4).map(f => `<b>${f.aircraft_registration || f.callsign}</b> · ${f.aircraft_model}`).join('<br>');
+  ]]]
+tap_action:
+  action: fire-dom-event
+  browser_mod:
+    service: browser_mod.popup
+    data:
+      title: Flights
+      size: fullscreen
+      content: !include ../popups/flightradar_detail.yaml
+styles:
+  icon:
+    - color: "#60a5fa"

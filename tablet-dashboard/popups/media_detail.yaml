@@ -1,0 +1,31 @@
+type: iframe
+# See README.md — "Configure the Music Assistant popup" for how to find YOUR_MA_INGRESS_SLUG
+url: /api/hassio_ingress/YOUR_MA_INGRESS_SLUG/
+card_mod:
+  style: |
+    :host {
+      display: block;
+      height: calc(100vh - 100px);
+      background-color: transparent !important;
+    }
+    ha-card {
+      height: 100%;
+      background-color: #111111 !important;
+      border-radius: 20px !important;
+      overflow: hidden !important;
+      border: none;
+      /* This creates a 'sandbox' that forces the rounding */
+      transform: translateZ(0);
+    }
+    iframe {
+      height: 93% !important;
+      border: none;
+      background-color: #111111 !important;
+      color-scheme: dark;
+      border-radius: 20px !important;
+      animation: iframe-fade-in 0.4s ease-in 1s both;
+    }
+    @keyframes iframe-fade-in {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }

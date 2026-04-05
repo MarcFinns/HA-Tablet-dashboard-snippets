@@ -1,0 +1,38 @@
+type: custom:button-card
+template: glass_tile
+name: Todo
+icon: mdi:format-list-checks
+label: |
+  [[[
+    // Replace sensor IDs with your waste collection integration entities (see README.md)
+    const bins = [
+      { id: 'sensor.YOUR_CITY_gft',       name: 'GFT' },
+      { id: 'sensor.YOUR_CITY_papier',    name: 'Paper' },
+      { id: 'sensor.YOUR_CITY_pmd',       name: 'PMD' },
+      { id: 'sensor.YOUR_CITY_restafval', name: 'Restafval' }
+    ];
+    const due = bins.filter(b => {
+      const d = states[b.id]?.attributes?.Days_until;
+      return d !== undefined && d <= 1;
+    }).map(b => {
+      const d = states[b.id]?.attributes?.Days_until;
+      return `${b.name} (${d === 0 ? 'today' : 'tomorrow'})`;
+    });
+    const binsText = due.length > 0 ? due.join(', ') : 'No bins due';
+    return `<div><b>Bins:</b> ${binsText}</div><div><b>Todo:</b> —</div>`;
+  ]]]
+tap_action:
+  action: fire-dom-event
+  browser_mod:
+    service: browser_mod.popup
+    data:
+      title: Todo
+      size: wide
+      content: !include ../popups/todo_detail.yaml
+styles:
+  icon:
+    - color: |
+        [[[
+          const ids = ['sensor.YOUR_CITY_gft','sensor.YOUR_CITY_papier','sensor.YOUR_CITY_pmd','sensor.YOUR_CITY_restafval'];
+          return ids.some(id => (states[id]?.attributes?.Days_until ?? 99) <= 1) ? 'orange' : 'var(--primary-text-color)';
+        ]]]

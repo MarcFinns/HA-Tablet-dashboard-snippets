@@ -1,0 +1,30 @@
+type: custom:button-card
+template: glass_tile
+name: Outdoor
+icon: mdi:outdoor-lamp
+label: |
+  [[[
+    const lights = [
+      'light.garage_light',
+      'light.outdoors_back_garden_light',
+      'light.outdoors_front_door_light',
+      'light.outdoors_garage_front_light',
+      'light.outdoors_garage_side_light',
+      'light.overkapping_inner_light',
+      'light.overkapping_terrasse_light'
+    ];
+    const on = lights.filter(e => states[e] && states[e].state === 'on').length;
+    const media = states['switch.overkapping_mediacenter_wifi_act']?.state || 'unknown';
+    return `<b>Lights:</b> ${on}/7<br><b>Media/WiFi:</b> ${media}`;
+  ]]]
+tap_action:
+  action: fire-dom-event
+  browser_mod:
+    service: browser_mod.popup
+    data:
+      title: Outdoor
+      size: wide
+      content: !include ../popups/outdoor_detail.yaml
+styles:
+  icon:
+    - color: "#fbbf24"

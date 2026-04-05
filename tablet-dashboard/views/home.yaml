@@ -1,0 +1,74 @@
+title: Home
+path: tablet
+theme: tablet_glass
+type: custom:grid-layout
+layout:
+  grid-template-columns: 300px 1fr
+  grid-template-rows: 1fr
+  grid-template-areas: |
+    "sidebar main"
+  mediaquery:
+    '(max-width: 800px)':
+      grid-template-columns: 100%
+      grid-template-rows: auto auto
+      grid-template-areas: |
+        "sidebar"
+        "main"
+card_mod:
+  style: |
+    @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600&display=swap');
+    :host {
+      --primary-font-family: "Space Grotesk", Sora, sans-serif;
+      --mdc-typography-font-family: "Space Grotesk", Sora, sans-serif;
+      --mdc-layout-grid-max-width: 100%;
+    }
+    ha-view {
+      padding: 16px;
+      max-width: 100%;
+      margin: 0;
+      width: 100%;
+    }
+    #view {
+      max-width: 100%;
+      width: 100%;
+      height: calc(100vh - 32px);
+    }
+
+cards:
+  # ===========================================================================
+  # SIDEBAR (Left 300px - Clock, Weather, Notifications)
+  # ===========================================================================
+  - !include ../includes/sidebar.yaml
+
+  # ===========================================================================
+  # MAIN GRID (Right side - 4x3 Tile Grid)
+  # ===========================================================================
+  - type: custom:layout-card
+    view_layout:
+      grid-area: main
+    layout_type: custom:grid-layout
+    layout:
+      grid-template-columns: repeat(4, minmax(0, 1fr))
+      grid-template-rows: repeat(3, minmax(200px, 1fr))
+      gap: 36px
+    card_mod:
+      style: |
+        ha-card {
+          height: 100%;
+          background: none;
+          box-shadow: none;
+          padding: 0;
+        }
+    cards:
+      - !include ../tiles/security.yaml
+      - !include ../tiles/lighting.yaml
+      - !include ../tiles/climate.yaml
+      - !include ../tiles/airquality.yaml
+      - !include ../tiles/outdoor.yaml
+      - !include ../tiles/garden.yaml
+      - !include ../tiles/energy.yaml
+      - !include ../tiles/evs.yaml
+      - !include ../tiles/media.yaml
+      - !include ../tiles/flightradar.yaml
+      - !include ../tiles/sports.yaml
+      - !include ../tiles/todo.yaml

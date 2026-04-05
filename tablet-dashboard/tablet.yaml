@@ -1,0 +1,8 @@
+title: Tablet
+kiosk_mode:
+  hide_header: true
+
+button_card_templates: !include includes/tile_templates.yaml
+
+views:
+  - !include views/home.yaml

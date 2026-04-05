@@ -1,0 +1,38 @@
+type: custom:button-card
+template: glass_tile
+entity: alarm_control_panel.alarmo
+name: Security
+icon: mdi:shield-home
+label: |
+  [[[
+    const alarm = states['alarm_control_panel.alarmo'].state.replace(/_/g, ' ');
+    const main = states['binary_sensor.outdoors_main_gate'].state === 'on' ? 'Open' : 'Closed';
+    const ped = states['binary_sensor.outdoors_pedestrian_gate'].state === 'on' ? 'Open' : 'Closed';
+    const garage = states['binary_sensor.garage_shutter'].state === 'on' ? 'Open' : 'Closed';
+    return `<div><b>Alarm:</b> <span style="text-transform: capitalize;">${alarm}</span></div><div><b>Main Gate:</b> ${main}</div><div><b>Pedestrian Gate:</b> ${ped}</div><div><b>Garage:</b> ${garage}</div>`;
+  ]]]
+tap_action:
+  action: fire-dom-event
+  browser_mod:
+    service: browser_mod.popup
+    data:
+      title: Security
+      size: wide
+      card_mod:
+        style: |
+          ha-dialog {
+            --mdc-dialog-min-width: calc(90vw + 40px);
+            --mdc-dialog-max-width: calc(90vw + 40px);
+            --mdc-dialog-min-height: calc(90vh + 20px);
+            --mdc-dialog-max-height: calc(90vh + 20px);
+            margin-top: -10px;
+          }
+      content: !include ../popups/security_cam.yaml
+styles:
+  icon:
+    - color: |
+        [[[
+          if (states['alarm_control_panel.alarmo'].state === 'armed_away') return 'red';
+          if (states['alarm_control_panel.alarmo'].state === 'armed_home') return 'orange';
+          return 'green';
+        ]]]

@@ -1,0 +1,23 @@
+type: custom:button-card
+template: glass_tile
+name: Climate
+icon: mdi:home-thermometer
+label: |
+  [[[
+    const living = parseFloat(states['sensor.living_room_thermostat_temperature'].state).toFixed(1);
+    const master = parseFloat(states['sensor.master_bedroom_temperature'].state).toFixed(1);
+    const kids = parseFloat(states['sensor.kids_room_temperature'].state).toFixed(1);
+    const outdoor = parseFloat(states['sensor.outdoors_temperature'].state).toFixed(1);
+    return `<b>Living Room:</b> ${living}°C<br><b>Master Bedroom:</b> ${master}°C<br><b>Kids Bedroom:</b> ${kids}°C<br><b>Outdoor:</b> ${outdoor}°C`;
+  ]]]
+tap_action:
+  action: fire-dom-event
+  browser_mod:
+    service: browser_mod.popup
+    data:
+      title: Climate Control
+      size: wide
+      content: !include ../popups/climate_controls.yaml
+styles:
+  icon:
+    - color: "#4cd2ff"

@@ -1,0 +1,32 @@
+type: vertical-stack
+cards:
+  - type: markdown
+    card_mod:
+      style: |
+        ha-card {
+          background: rgba(255, 255, 255, 0.08) !important;
+          border: 1px solid rgba(255, 255, 255, 0.15);
+          border-radius: 12px;
+        }
+    content: |
+      ## 🗑️ Bins
+
+      | Bin | Next pickup |
+      |-----|-------------|
+      | GFT | {{ states('sensor.YOUR_CITY_gft') }} |
+      | Paper | {{ states('sensor.YOUR_CITY_papier') }} |
+      | PMD | {{ states('sensor.YOUR_CITY_pmd') }} |
+      | Restafval | {{ states('sensor.YOUR_CITY_restafval') }} |
+
+  - type: markdown
+    card_mod:
+      style: |
+        ha-card {
+          background: rgba(255, 255, 255, 0.08) !important;
+          border: 1px solid rgba(255, 255, 255, 0.15);
+          border-radius: 12px;
+        }
+    content: |
+      ## ✅ Todo
+
+      *Todo list not yet integrated*

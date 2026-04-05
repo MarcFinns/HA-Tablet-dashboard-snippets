@@ -1,0 +1,70 @@
+type: vertical-stack
+view_layout:
+  grid-area: sidebar
+cards:
+  - type: custom:clock-weather-card
+    entity: weather.master_bedroom
+    # entity: weather.buienradar
+    time_format: 24
+    date_pattern: ccc, d.MM.yy
+    card_mod:
+      style: |
+        ha-card {
+          /* Graphics Fix */
+          transform: translateZ(0);
+          backface-visibility: hidden;
+          perspective: 1000;
+          will-change: transform;
+
+          /* Match glass_tile template */
+          background: var(--tablet-card-bg) !important;
+          backdrop-filter: blur(6px) saturate(140%);
+          -webkit-backdrop-filter: blur(6px) saturate(140%);
+          border-radius: 16px;
+          border: 1px solid var(--tablet-card-border, rgba(17, 19, 28, 0.12));
+          box-shadow: var(--ha-card-box-shadow);
+        }
+
+  - type: custom:hourly-weather
+    entity: weather.forecast_home
+    # entity: weather.buienradar
+    num_segments: "12"
+    #num_segments: "5"
+    card_mod:
+      style: |
+        ha-card {
+          /* Match glass_tile template */
+          background: var(--tablet-card-bg) !important;
+          backdrop-filter: blur(6px) saturate(140%);
+          -webkit-backdrop-filter: blur(6px) saturate(140%);
+          border-radius: 16px;
+          border: 1px solid var(--tablet-card-border, rgba(17, 19, 28, 0.12));
+          box-shadow: var(--ha-card-box-shadow);
+        }
+
+  - type: custom:weather-radar-card
+    data_source: RainViewer-Original
+    center_latitude: YOUR_HOME_LATITUDE   # ← your home latitude (decimal degrees)
+    center_longitude: YOUR_HOME_LONGITUDE # ← your home longitude (decimal degrees)
+    marker_longitude: YOUR_HOME_LONGITUDE
+    marker_latitude: YOUR_HOME_LATITUDE
+    show_marker: true
+    show_scale: false
+    square_map: false
+    show_recenter: false
+    extra_labels: false
+    card_mod:
+      style: |
+        ha-card {
+          /* Radar specific height */
+          max-height: 315px;
+          overflow: hidden;
+
+          /* Match glass_tile template */
+          background: var(--tablet-card-bg) !important;
+          backdrop-filter: blur(6px) saturate(140%);
+          -webkit-backdrop-filter: blur(6px) saturate(140%);
+          border-radius: 16px;
+          border: 1px solid var(--tablet-card-border, rgba(17, 19, 28, 0.12));
+          box-shadow: var(--ha-card-box-shadow);
+        }

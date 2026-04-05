@@ -1,0 +1,26 @@
+type: custom:button-card
+template: glass_tile
+name: EVs
+icon: mdi:ev-station
+label: |
+  [[[
+    const m3_batt = states['sensor.tesla_model_3_model_3_battery_level'].state;
+    const m3_limit = states['sensor.model_3_charge_limit'].state;
+    const my_batt = states['sensor.tesla_model_y_model_y_battery_level'].state;
+    const my_limit = states['sensor.model_y_charge_limit'].state;
+    const charging = states['binary_sensor.ev_charging_status'].state === 'on';
+    const power = parseFloat(states['sensor.ev_current_power_kw'].state).toFixed(1);
+    const chargerStatus = charging ? `${power} kW` : 'Not charging';
+    return `<b>Model 3:</b> ${m3_batt}% / ${m3_limit}%<br><b>Model Y:</b> ${my_batt}% / ${my_limit}%<br><b>Charger:</b> ${chargerStatus}`;
+  ]]]
+tap_action:
+  action: fire-dom-event
+  browser_mod:
+    service: browser_mod.popup
+    data:
+      title: EV Detail
+      size: wide
+      content: !include ../popups/ev_detail.yaml
+styles:
+  icon:
+    - color: "#4cd2ff"

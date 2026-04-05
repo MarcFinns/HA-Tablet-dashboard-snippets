@@ -1,0 +1,62 @@
+type: grid
+columns: 2
+square: false
+cards:
+  - type: entities
+    title: Garage
+    card_mod:
+      style: |
+        ha-card {
+          background: rgba(255, 255, 255, 0.08) !important;
+          border: 1px solid rgba(255, 255, 255, 0.15);
+          border-radius: 12px;
+        }
+    entities:
+      - entity: light.garage_light
+        name: Garage Light
+
+  - type: entities
+    title: Perimeter
+    show_header_toggle: true
+    state_color: true
+    card_mod:
+      style: |
+        ha-card {
+          background: rgba(255, 255, 255, 0.08) !important;
+          border: 1px solid rgba(255, 255, 255, 0.15);
+          border-radius: 12px;
+        }
+    entities:
+      - entity: light.outdoors_back_garden_light
+      - entity: light.outdoors_front_door_light
+      - entity: light.outdoors_garage_front_light
+      - entity: light.outdoors_garage_side_light
+
+  - type: entities
+    title: Overkapping Lights
+    card_mod:
+      style: |
+        ha-card {
+          background: rgba(255, 255, 255, 0.08) !important;
+          border: 1px solid rgba(255, 255, 255, 0.15);
+          border-radius: 12px;
+        }
+    entities:
+      - entity: light.overkapping_inner_light
+        name: Inner Light
+      - entity: light.overkapping_terrasse_light
+        name: Terrasse Light
+
+  - type: entities
+    title: Overkapping Media & WiFi
+    show_header_toggle: false
+    card_mod:
+      style: |
+        ha-card {
+          background: rgba(255, 255, 255, 0.08) !important;
+          border: 1px solid rgba(255, 255, 255, 0.15);
+          border-radius: 12px;
+        }
+    entities:
+      - entity: switch.overkapping_mediacenter_wifi_act
+        name: Mediacenter & WiFi

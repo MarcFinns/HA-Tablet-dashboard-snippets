@@ -1,0 +1,428 @@
+type: vertical-stack
+cards:
+  - type: grid
+    columns: 3
+    square: false
+    cards:
+      - type: entities
+        title: Ground Floor Air
+        card_mod:
+          style: |
+            ha-card {
+              background: rgba(255, 255, 255, 0.08) !important;
+              border: 1px solid rgba(255, 255, 255, 0.15);
+              border-radius: 12px;
+            }
+        entities:
+          - type: custom:template-entity-row
+            entity: sensor.air_quality_level_000
+            name: Air Quality
+            state: >
+              {% set lvl = states("sensor.air_quality_level_000") %}
+              {% set score = states("sensor.air_quality_score_000") %}
+              {{ lvl }} ({{ score }}/100)
+            icon: >
+              {% set lvl = states("sensor.air_quality_level_000") %}
+              {% if lvl in ["Excellent", "Good"] %} mdi:leaf
+              {% elif lvl == "Fair" %} mdi:leaf
+              {% elif lvl == "Poor" %} mdi:alert-circle
+              {% elif lvl == "Very Poor" %} mdi:alert-octagon
+              {% else %} mdi:help-circle {% endif %}
+            color: >
+              {% set lvl = states("sensor.air_quality_level_000") %}
+              {% if lvl in ["Excellent", "Good"] %} rgb(46, 204, 113)
+              {% elif lvl == "Fair" %} rgb(241, 196, 15)
+              {% elif lvl == "Poor" %} rgb(231, 76, 60)
+              {% elif lvl == "Very Poor" %} rgb(192, 57, 43)
+              {% else %} grey {% endif %}
+          - type: attribute
+            entity: sensor.air_quality_level_000
+            attribute: worst_metric
+            name: Worst metric
+          - type: custom:template-entity-row
+            entity: sensor.air_sensor_000_sen55_humidity
+            name: Humidity
+            state: >
+              {% set s = states("sensor.air_sensor_000_sen55_humidity") %}
+              {% set u = state_attr("sensor.air_sensor_000_sen55_humidity", "unit_of_measurement") %}
+              {% if is_number(s) %}{{ s | float | round(2) }}{% if u %} {{ u }}{% endif %}
+              {% else %}unknown{% endif %}
+          - type: custom:template-entity-row
+            entity: sensor.air_sensor_000_co2
+            name: CO2
+            state: >
+              {% set s = states("sensor.air_sensor_000_co2") %}
+              {% set u = state_attr("sensor.air_sensor_000_co2", "unit_of_measurement") %}
+              {% if is_number(s) %}{{ s | float | round(2) }}{% if u %} {{ u }}{% endif %}
+              {% else %}unknown{% endif %}
+            color: >
+              {% set v = states("sensor.air_sensor_000_co2") | float(none) %}
+              {% if v is none %} grey
+              {% elif v <= states("input_number.iaq_co2_good") | float %} rgb(46, 204, 113)
+              {% elif v <= states("input_number.iaq_co2_fair") | float %} rgb(241, 196, 15)
+              {% elif v <= states("input_number.iaq_co2_poor") | float %} rgb(231, 76, 60)
+              {% else %} rgb(192, 57, 43) {% endif %}
+          - type: custom:template-entity-row
+            entity: sensor.air_sensor_000_voc_index
+            name: VOC Index
+            state: >
+              {% set s = states("sensor.air_sensor_000_voc_index") %}
+              {% set u = state_attr("sensor.air_sensor_000_voc_index", "unit_of_measurement") %}
+              {% if is_number(s) %}{{ s | float | round(2) }}{% if u %} {{ u }}{% endif %}
+              {% else %}unknown{% endif %}
+            color: >
+              {% set v = states("sensor.air_sensor_000_voc_index") | float(none) %}
+              {% if v is none %} grey
+              {% elif v <= states("input_number.iaq_voc_good") | float %} rgb(46, 204, 113)
+              {% elif v <= states("input_number.iaq_voc_fair") | float %} rgb(241, 196, 15)
+              {% elif v <= states("input_number.iaq_voc_poor") | float %} rgb(231, 76, 60)
+              {% else %} rgb(192, 57, 43) {% endif %}
+          - type: custom:template-entity-row
+            entity: sensor.air_sensor_000_pm_1_0
+            name: PM 1.0
+            state: >
+              {% set s = states("sensor.air_sensor_000_pm_1_0") %}
+              {% set u = state_attr("sensor.air_sensor_000_pm_1_0", "unit_of_measurement") %}
+              {% if is_number(s) %}{{ s | float | round(2) }}{% if u %} {{ u }}{% endif %}
+              {% else %}unknown{% endif %}
+            color: >
+              {% set v = states("sensor.air_sensor_000_pm_1_0") | float(none) %}
+              {% if v is none %} grey
+              {% elif v <= states("input_number.iaq_pm1_good") | float %} rgb(46, 204, 113)
+              {% elif v <= states("input_number.iaq_pm1_fair") | float %} rgb(241, 196, 15)
+              {% elif v <= states("input_number.iaq_pm1_poor") | float %} rgb(231, 76, 60)
+              {% else %} rgb(192, 57, 43) {% endif %}
+          - type: custom:template-entity-row
+            entity: sensor.air_sensor_000_pm_2_5
+            name: PM 2.5
+            state: >
+              {% set s = states("sensor.air_sensor_000_pm_2_5") %}
+              {% set u = state_attr("sensor.air_sensor_000_pm_2_5", "unit_of_measurement") %}
+              {% if is_number(s) %}{{ s | float | round(2) }}{% if u %} {{ u }}{% endif %}
+              {% else %}unknown{% endif %}
+            color: >
+              {% set v = states("sensor.air_sensor_000_pm_2_5") | float(none) %}
+              {% if v is none %} grey
+              {% elif v <= states("input_number.iaq_pm25_good") | float %} rgb(46, 204, 113)
+              {% elif v <= states("input_number.iaq_pm25_fair") | float %} rgb(241, 196, 15)
+              {% elif v <= states("input_number.iaq_pm25_poor") | float %} rgb(231, 76, 60)
+              {% else %} rgb(192, 57, 43) {% endif %}
+          - type: custom:template-entity-row
+            entity: sensor.air_sensor_000_pm_10
+            name: PM 10
+            state: >
+              {% set s = states("sensor.air_sensor_000_pm_10") %}
+              {% set u = state_attr("sensor.air_sensor_000_pm_10", "unit_of_measurement") %}
+              {% if is_number(s) %}{{ s | float | round(2) }}{% if u %} {{ u }}{% endif %}
+              {% else %}unknown{% endif %}
+            color: >
+              {% set v = states("sensor.air_sensor_000_pm_10") | float(none) %}
+              {% if v is none %} grey
+              {% elif v <= states("input_number.iaq_pm10_good") | float %} rgb(46, 204, 113)
+              {% elif v <= states("input_number.iaq_pm10_fair") | float %} rgb(241, 196, 15)
+              {% elif v <= states("input_number.iaq_pm10_poor") | float %} rgb(231, 76, 60)
+              {% else %} rgb(192, 57, 43) {% endif %}
+
+      - type: entities
+        title: First Floor Air
+        card_mod:
+          style: |
+            ha-card {
+              background: rgba(255, 255, 255, 0.08) !important;
+              border: 1px solid rgba(255, 255, 255, 0.15);
+              border-radius: 12px;
+            }
+        entities:
+          - type: custom:template-entity-row
+            entity: sensor.air_quality_level
+            name: Air Quality
+            state: >
+              {% set lvl = states("sensor.air_quality_level") %}
+              {% set score = states("sensor.air_quality_score") %}
+              {{ lvl }} ({{ score }}/100)
+            icon: >
+              {% set lvl = states("sensor.air_quality_level") %}
+              {% if lvl in ["Excellent", "Good"] %} mdi:leaf
+              {% elif lvl == "Fair" %} mdi:leaf
+              {% elif lvl == "Poor" %} mdi:alert-circle
+              {% elif lvl == "Very Poor" %} mdi:alert-octagon
+              {% else %} mdi:help-circle {% endif %}
+            color: >
+              {% set lvl = states("sensor.air_quality_level") %}
+              {% if lvl in ["Excellent", "Good"] %} rgb(46, 204, 113)
+              {% elif lvl == "Fair" %} rgb(241, 196, 15)
+              {% elif lvl == "Poor" %} rgb(231, 76, 60)
+              {% elif lvl == "Very Poor" %} rgb(192, 57, 43)
+              {% else %} grey {% endif %}
+          - type: attribute
+            entity: sensor.air_quality_level
+            attribute: worst_metric
+            name: Worst metric
+          - type: custom:template-entity-row
+            entity: sensor.air_sensor_001_sen55_humidity
+            name: Humidity
+            state: >
+              {% set s = states("sensor.air_sensor_001_sen55_humidity") %}
+              {% set u = state_attr("sensor.air_sensor_001_sen55_humidity", "unit_of_measurement") %}
+              {% if is_number(s) %}{{ s | float | round(2) }}{% if u %} {{ u }}{% endif %}
+              {% else %}unknown{% endif %}
+          - type: custom:template-entity-row
+            entity: sensor.air_sensor_001_co2
+            name: CO2
+            state: >
+              {% set s = states("sensor.air_sensor_001_co2") %}
+              {% set u = state_attr("sensor.air_sensor_001_co2", "unit_of_measurement") %}
+              {% if is_number(s) %}{{ s | float | round(2) }}{% if u %} {{ u }}{% endif %}
+              {% else %}unknown{% endif %}
+            color: >
+              {% set v = states("sensor.air_sensor_001_co2") | float(none) %}
+              {% if v is none %} grey
+              {% elif v <= states("input_number.iaq_co2_good") | float %} rgb(46, 204, 113)
+              {% elif v <= states("input_number.iaq_co2_fair") | float %} rgb(241, 196, 15)
+              {% elif v <= states("input_number.iaq_co2_poor") | float %} rgb(231, 76, 60)
+              {% else %} rgb(192, 57, 43) {% endif %}
+          - type: custom:template-entity-row
+            entity: sensor.air_sensor_001_voc_index
+            name: VOC Index
+            state: >
+              {% set s = states("sensor.air_sensor_001_voc_index") %}
+              {% set u = state_attr("sensor.air_sensor_001_voc_index", "unit_of_measurement") %}
+              {% if is_number(s) %}{{ s | float | round(2) }}{% if u %} {{ u }}{% endif %}
+              {% else %}unknown{% endif %}
+            color: >
+              {% set v = states("sensor.air_sensor_001_voc_index") | float(none) %}
+              {% if v is none %} grey
+              {% elif v <= states("input_number.iaq_voc_good") | float %} rgb(46, 204, 113)
+              {% elif v <= states("input_number.iaq_voc_fair") | float %} rgb(241, 196, 15)
+              {% elif v <= states("input_number.iaq_voc_poor") | float %} rgb(231, 76, 60)
+              {% else %} rgb(192, 57, 43) {% endif %}
+          - type: custom:template-entity-row
+            entity: sensor.air_sensor_001_pm_1_0
+            name: PM 1.0
+            state: >
+              {% set s = states("sensor.air_sensor_001_pm_1_0") %}
+              {% set u = state_attr("sensor.air_sensor_001_pm_1_0", "unit_of_measurement") %}
+              {% if is_number(s) %}{{ s | float | round(2) }}{% if u %} {{ u }}{% endif %}
+              {% else %}unknown{% endif %}
+            color: >
+              {% set v = states("sensor.air_sensor_001_pm_1_0") | float(none) %}
+              {% if v is none %} grey
+              {% elif v <= states("input_number.iaq_pm1_good") | float %} rgb(46, 204, 113)
+              {% elif v <= states("input_number.iaq_pm1_fair") | float %} rgb(241, 196, 15)
+              {% elif v <= states("input_number.iaq_pm1_poor") | float %} rgb(231, 76, 60)
+              {% else %} rgb(192, 57, 43) {% endif %}
+          - type: custom:template-entity-row
+            entity: sensor.air_sensor_001_pm_2_5
+            name: PM 2.5
+            state: >
+              {% set s = states("sensor.air_sensor_001_pm_2_5") %}
+              {% set u = state_attr("sensor.air_sensor_001_pm_2_5", "unit_of_measurement") %}
+              {% if is_number(s) %}{{ s | float | round(2) }}{% if u %} {{ u }}{% endif %}
+              {% else %}unknown{% endif %}
+            color: >
+              {% set v = states("sensor.air_sensor_001_pm_2_5") | float(none) %}
+              {% if v is none %} grey
+              {% elif v <= states("input_number.iaq_pm25_good") | float %} rgb(46, 204, 113)
+              {% elif v <= states("input_number.iaq_pm25_fair") | float %} rgb(241, 196, 15)
+              {% elif v <= states("input_number.iaq_pm25_poor") | float %} rgb(231, 76, 60)
+              {% else %} rgb(192, 57, 43) {% endif %}
+          - type: custom:template-entity-row
+            entity: sensor.air_sensor_001_pm_10
+            name: PM 10
+            state: >
+              {% set s = states("sensor.air_sensor_001_pm_10") %}
+              {% set u = state_attr("sensor.air_sensor_001_pm_10", "unit_of_measurement") %}
+              {% if is_number(s) %}{{ s | float | round(2) }}{% if u %} {{ u }}{% endif %}
+              {% else %}unknown{% endif %}
+            color: >
+              {% set v = states("sensor.air_sensor_001_pm_10") | float(none) %}
+              {% if v is none %} grey
+              {% elif v <= states("input_number.iaq_pm10_good") | float %} rgb(46, 204, 113)
+              {% elif v <= states("input_number.iaq_pm10_fair") | float %} rgb(241, 196, 15)
+              {% elif v <= states("input_number.iaq_pm10_poor") | float %} rgb(231, 76, 60)
+              {% else %} rgb(192, 57, 43) {% endif %}
+
+      - type: entities
+        title: Second Floor Air
+        card_mod:
+          style: |
+            ha-card {
+              background: rgba(255, 255, 255, 0.08) !important;
+              border: 1px solid rgba(255, 255, 255, 0.15);
+              border-radius: 12px;
+            }
+        entities:
+          - type: custom:template-entity-row
+            entity: sensor.air_quality_level_002
+            name: Air Quality
+            state: >
+              {% set lvl = states("sensor.air_quality_level_002") %}
+              {% set score = states("sensor.air_quality_score_002") %}
+              {{ lvl }} ({{ score }}/100)
+            icon: >
+              {% set lvl = states("sensor.air_quality_level_002") %}
+              {% if lvl in ["Excellent", "Good"] %} mdi:leaf
+              {% elif lvl == "Fair" %} mdi:leaf
+              {% elif lvl == "Poor" %} mdi:alert-circle
+              {% elif lvl == "Very Poor" %} mdi:alert-octagon
+              {% else %} mdi:help-circle {% endif %}
+            color: >
+              {% set lvl = states("sensor.air_quality_level_002") %}
+              {% if lvl in ["Excellent", "Good"] %} rgb(46, 204, 113)
+              {% elif lvl == "Fair" %} rgb(241, 196, 15)
+              {% elif lvl == "Poor" %} rgb(231, 76, 60)
+              {% elif lvl == "Very Poor" %} rgb(192, 57, 43)
+              {% else %} grey {% endif %}
+          - type: attribute
+            entity: sensor.air_quality_level_002
+            attribute: worst_metric
+            name: Worst metric
+          - type: custom:template-entity-row
+            entity: sensor.air_sensor_002_sen55_humidity
+            name: Humidity
+            state: >
+              {% set s = states("sensor.air_sensor_002_sen55_humidity") %}
+              {% set u = state_attr("sensor.air_sensor_002_sen55_humidity", "unit_of_measurement") %}
+              {% if is_number(s) %}{{ s | float | round(2) }}{% if u %} {{ u }}{% endif %}
+              {% else %}unknown{% endif %}
+          - type: custom:template-entity-row
+            entity: sensor.air_sensor_002_co2
+            name: CO2
+            state: >
+              {% set s = states("sensor.air_sensor_002_co2") %}
+              {% set u = state_attr("sensor.air_sensor_002_co2", "unit_of_measurement") %}
+              {% if is_number(s) %}{{ s | float | round(2) }}{% if u %} {{ u }}{% endif %}
+              {% else %}unknown{% endif %}
+            color: >
+              {% set v = states("sensor.air_sensor_002_co2") | float(none) %}
+              {% if v is none %} grey
+              {% elif v <= states("input_number.iaq_co2_good") | float %} rgb(46, 204, 113)
+              {% elif v <= states("input_number.iaq_co2_fair") | float %} rgb(241, 196, 15)
+              {% elif v <= states("input_number.iaq_co2_poor") | float %} rgb(231, 76, 60)
+              {% else %} rgb(192, 57, 43) {% endif %}
+          - type: custom:template-entity-row
+            entity: sensor.air_sensor_002_voc_index
+            name: VOC Index
+            state: >
+              {% set s = states("sensor.air_sensor_002_voc_index") %}
+              {% set u = state_attr("sensor.air_sensor_002_voc_index", "unit_of_measurement") %}
+              {% if is_number(s) %}{{ s | float | round(2) }}{% if u %} {{ u }}{% endif %}
+              {% else %}unknown{% endif %}
+            color: >
+              {% set v = states("sensor.air_sensor_002_voc_index") | float(none) %}
+              {% if v is none %} grey
+              {% elif v <= states("input_number.iaq_voc_good") | float %} rgb(46, 204, 113)
+              {% elif v <= states("input_number.iaq_voc_fair") | float %} rgb(241, 196, 15)
+              {% elif v <= states("input_number.iaq_voc_poor") | float %} rgb(231, 76, 60)
+              {% else %} rgb(192, 57, 43) {% endif %}
+          - type: custom:template-entity-row
+            entity: sensor.air_sensor_002_pm_1_0
+            name: PM 1.0
+            state: >
+              {% set s = states("sensor.air_sensor_002_pm_1_0") %}
+              {% set u = state_attr("sensor.air_sensor_002_pm_1_0", "unit_of_measurement") %}
+              {% if is_number(s) %}{{ s | float | round(2) }}{% if u %} {{ u }}{% endif %}
+              {% else %}unknown{% endif %}
+            color: >
+              {% set v = states("sensor.air_sensor_002_pm_1_0") | float(none) %}
+              {% if v is none %} grey
+              {% elif v <= states("input_number.iaq_pm1_good") | float %} rgb(46, 204, 113)
+              {% elif v <= states("input_number.iaq_pm1_fair") | float %} rgb(241, 196, 15)
+              {% elif v <= states("input_number.iaq_pm1_poor") | float %} rgb(231, 76, 60)
+              {% else %} rgb(192, 57, 43) {% endif %}
+          - type: custom:template-entity-row
+            entity: sensor.air_sensor_002_pm_2_5
+            name: PM 2.5
+            state: >
+              {% set s = states("sensor.air_sensor_002_pm_2_5") %}
+              {% set u = state_attr("sensor.air_sensor_002_pm_2_5", "unit_of_measurement") %}
+              {% if is_number(s) %}{{ s | float | round(2) }}{% if u %} {{ u }}{% endif %}
+              {% else %}unknown{% endif %}
+            color: >
+              {% set v = states("sensor.air_sensor_002_pm_2_5") | float(none) %}
+              {% if v is none %} grey
+              {% elif v <= states("input_number.iaq_pm25_good") | float %} rgb(46, 204, 113)
+              {% elif v <= states("input_number.iaq_pm25_fair") | float %} rgb(241, 196, 15)
+              {% elif v <= states("input_number.iaq_pm25_poor") | float %} rgb(231, 76, 60)
+              {% else %} rgb(192, 57, 43) {% endif %}
+          - type: custom:template-entity-row
+            entity: sensor.air_sensor_002_pm_10
+            name: PM 10
+            state: >
+              {% set s = states("sensor.air_sensor_002_pm_10") %}
+              {% set u = state_attr("sensor.air_sensor_002_pm_10", "unit_of_measurement") %}
+              {% if is_number(s) %}{{ s | float | round(2) }}{% if u %} {{ u }}{% endif %}
+              {% else %}unknown{% endif %}
+            color: >
+              {% set v = states("sensor.air_sensor_002_pm_10") | float(none) %}
+              {% if v is none %} grey
+              {% elif v <= states("input_number.iaq_pm10_good") | float %} rgb(46, 204, 113)
+              {% elif v <= states("input_number.iaq_pm10_fair") | float %} rgb(241, 196, 15)
+              {% elif v <= states("input_number.iaq_pm10_poor") | float %} rgb(231, 76, 60)
+              {% else %} rgb(192, 57, 43) {% endif %}
+
+  - type: grid
+    columns: 2
+    square: false
+    cards:
+      - type: entities
+        title: Ventilation Floor 0
+        card_mod:
+          style: |
+            ha-card {
+              background: rgba(255, 255, 255, 0.08) !important;
+              border: 1px solid rgba(255, 255, 255, 0.15);
+              border-radius: 12px;
+            }
+        entities:
+          - type: custom:template-entity-row
+            entity: sensor.ventilation_0_status
+            name: Fan Status
+            icon: >
+              {% if states('sensor.ventilation_0_status') in ['High', 'Low'] %}
+                mdi:fan
+              {% else %}
+                mdi:fan-off
+              {% endif %}
+            color: >
+              {% if states('sensor.ventilation_0_status') in ['High', 'Low'] %}
+                rgb(255, 191, 2)
+              {% else %}
+                grey
+              {% endif %}
+            state: "{{ states('sensor.ventilation_0_status') }}"
+          - entity: input_number.ventilation_0_manual_timer
+            name: Manual Timer
+          - entity: input_boolean.ventilation_0_continuous_low
+            name: Continuous Low Speed
+
+      - type: entities
+        title: Ventilation Floors 1 & 2
+        card_mod:
+          style: |
+            ha-card {
+              background: rgba(255, 255, 255, 0.08) !important;
+              border: 1px solid rgba(255, 255, 255, 0.15);
+              border-radius: 12px;
+            }
+        entities:
+          - type: custom:template-entity-row
+            entity: sensor.ventilation_1_2_status
+            name: Fan Status
+            icon: >
+              {% if states('sensor.ventilation_1_2_status') in ['High', 'Low'] %}
+                mdi:fan
+              {% else %}
+                mdi:fan-off
+              {% endif %}
+            color: >
+              {% if states('sensor.ventilation_1_2_status') in ['High', 'Low'] %}
+                rgb(255, 191, 2)
+              {% else %}
+                grey
+              {% endif %}
+            state: "{{ states('sensor.ventilation_1_2_status') }}"
+          - entity: input_number.ventilation_1_2_manual_timer
+            name: Manual Timer
+          - entity: input_boolean.ventilation_1_2_continuous_low
+            name: Continuous Low Speed

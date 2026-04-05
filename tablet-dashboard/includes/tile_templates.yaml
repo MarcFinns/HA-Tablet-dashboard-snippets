@@ -1,0 +1,33 @@
+glass_tile:
+  show_state: false
+  show_label: true
+  styles:
+    card:
+      - height: 100%
+      - background: var(--tablet-card-bg)
+      - backdrop-filter: blur(6px) saturate(140%)
+      - border-radius: 16px
+      - border: 1px solid var(--tablet-card-border, rgba(17, 19, 28, 0.12))
+      - box-shadow: var(--ha-card-box-shadow)
+      - padding: 16px
+    grid:
+      - grid-template-areas: '"i" "n" "l"'
+      - grid-template-columns: 1fr
+      - grid-template-rows: 75px 45px 1fr
+    icon:
+      - width: 48px
+      - margin-top: 8px
+      - align-self: start
+      - justify-self: center
+    name:
+      - font-size: 24px
+      - font-weight: 600
+      - align-self: center
+      - justify-self: center
+      - margin-bottom: 8px
+    label:
+      - font-size: 16px
+      - line-height: 1.5
+      - align-self: center
+      - justify-self: center
+      - text-align: center

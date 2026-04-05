@@ -1,0 +1,94 @@
+type: vertical-stack
+cards:
+
+  # ── Row 1: Next race + sessions ──────────────────────────────────────────
+  - type: horizontal-stack
+    cards:
+      - type: markdown
+        card_mod:
+          style: |
+            ha-card {
+              background: rgba(255, 255, 255, 0.08) !important;
+              border: 1px solid rgba(255, 255, 255, 0.15);
+              border-radius: 12px;
+            }
+        content: |
+          {% set attr = state_attr('sensor.f1_next_race', 'competitions') | default([]) %}
+          {% set circuit = state_attr('sensor.f1_next_race', 'circuit') | default({}) %}
+          {% set city = circuit.get('address', {}).get('city', '') %}
+          {% set country = circuit.get('address', {}).get('country', '') %}
+          ## 🏎 Formula 1
+          ### {{ states('sensor.f1_next_race') }}
+          📍 {{ city }}{% if city and country %}, {% endif %}{{ country }}
+
+          | Session | Date & Time |
+          |---------|-------------|
+          {% for c in attr %}| **{{ c.type.abbreviation }}** | {{ c.date | as_timestamp | timestamp_custom('%a %d %b, %H:%M') }} |
+          {% endfor %}
+
+      - type: markdown
+        card_mod:
+          style: |
+            ha-card {
+              background: rgba(255, 255, 255, 0.08) !important;
+              border: 1px solid rgba(255, 255, 255, 0.15);
+              border-radius: 12px;
+            }
+        content: |
+          {% set sessions = state_attr('sensor.motogp_next_race', 'sessions') | default([]) %}
+          {% set circuit = state_attr('sensor.motogp_next_race', 'circuit') | default({}) %}
+          {% set country = state_attr('sensor.motogp_next_race', 'country') | default({}) %}
+          {% set city = circuit.place | default('') %}
+          {% set country_name = country.name | default('') %}
+          ## 🏍 MotoGP
+          ### {{ states('sensor.motogp_next_race') }}
+          📍 {{ city }}{% if city and country_name %}, {% endif %}{{ country_name }}
+
+          | Session | Date & Time |
+          |---------|-------------|
+          {% for c in sessions %}| **{{ c.type }}{{ c.number | string if c.type in ['FP', 'Q'] else '' }}** | {{ c.date | as_timestamp | timestamp_custom('%a %d %b, %H:%M') }} |
+          {% endfor %}
+
+  # ── Row 2: Upcoming races ─────────────────────────────────────────────────
+  - type: horizontal-stack
+    cards:
+      - type: markdown
+        card_mod:
+          style: |
+            ha-card {
+              background: rgba(255, 255, 255, 0.08) !important;
+              border: 1px solid rgba(255, 255, 255, 0.15);
+              border-radius: 12px;
+            }
+        content: |
+          {% set races = state_attr('sensor.f1_upcoming_races', 'races') | default([], true) %}
+          {% if races | length > 0 %}
+          ### Upcoming Races
+          {% for r in races[:5] %}
+          **Rd {{ r.round }} · {{ r.date | as_timestamp | timestamp_custom('%d %b') }}** &nbsp; {{ r.raceName }} · {{ r.Circuit.Location.locality }}
+          {% endfor %}
+          {% endif %}
+
+      - type: markdown
+        card_mod:
+          style: |
+            ha-card {
+              background: rgba(255, 255, 255, 0.08) !important;
+              border: 1px solid rgba(255, 255, 255, 0.15);
+              border-radius: 12px;
+            }
+        content: |
+          {% set events = state_attr('sensor.motogp_season_calendar', 'events') | default([], true) %}
+          {% set today = now().strftime('%Y-%m-%d') %}
+          {% set ns = namespace(upcoming=[]) %}
+          {% for e in events %}
+            {% if not e.test and e.date_start >= today %}
+              {% set ns.upcoming = ns.upcoming + [e] %}
+            {% endif %}
+          {% endfor %}
+          {% if ns.upcoming | length > 0 %}
+          ### Upcoming Races
+          {% for e in ns.upcoming[:5] %}
+          **{{ e.short_name }} · {{ e.date_start | as_timestamp | timestamp_custom('%d %b') }}** &nbsp; {{ e.name | title }} · {{ e.circuit.place }}
+          {% endfor %}
+          {% endif %}
